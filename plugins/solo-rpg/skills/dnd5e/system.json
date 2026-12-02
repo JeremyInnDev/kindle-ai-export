@@ -1,0 +1,125 @@
+{
+  "id": "dnd5e",
+  "name": "Dungeons & Dragons Fifth Edition",
+  "short_name": "D&D 5e",
+  "engine": "d20_5e",
+  "engine_options": {},
+  "default_variant": "2024",
+  "variants": {
+    "2024": {
+      "label": "2024 rules (Player's Handbook 2024 / SRD 5.2)",
+      "critical_rules": [
+        "2024 rules: you can expend only ONE spell slot per turn to cast spells (cantrips and slotless casts are still allowed).",
+        "2024 Exhaustion: each level gives −2 to every D20 Test (attack rolls, ability checks, saves) and −5 ft Speed; level 6 is death; a Long Rest removes 1 level.",
+        "2024 Long Rest restores ALL Hit Points and ALL spent Hit Point Dice, and is interrupted by rolling Initiative, casting a non-cantrip spell, taking damage, or 1 hour of exertion.",
+        "2024 Initiative: Surprised creatures roll Initiative with Disadvantage (they are not skipped). Characters have weapon mastery properties per their class.",
+        "2024 terminology: Species (not race), origin feats from backgrounds, backgrounds grant the ability score increases, Magic action (not Cast a Spell), Utilize action, Study and Influence actions."
+      ]
+    },
+    "2014": {
+      "label": "2014 rules (Player's Handbook 2014 / SRD 5.1)",
+      "critical_rules": [
+        "2014 rules: if you cast a spell with a casting time of a bonus action, the only other spell you can cast that turn is a cantrip with a casting time of 1 action.",
+        "2014 Exhaustion is a 6-level table (1 disadv. on ability checks; 2 speed halved; 3 disadv. on attacks and saves; 4 HP max halved; 5 speed 0; 6 death). A Long Rest with food and water removes 1 level.",
+        "2014 Long Rest restores all HP and HALF your total Hit Dice (minimum 1). Surprised creatures can't move or act on their first turn and can't take reactions until that turn ends.",
+        "2014 terminology: race and subrace grant ability score increases (unless using custom origin), the Cast a Spell and Use an Object actions; no weapon mastery."
+      ]
+    }
+  },
+  "stats": { "type": "scores", "keys": ["str", "dex", "con", "int", "wis", "cha"] },
+  "hp_rules": { "zero_hp": "death_saves" },
+  "initiative_from": ["derived.initiative", "skills.initiative"],
+  "initiative_ties": "higher_modifier",
+  "turn_economy": "Movement up to Speed, one Action, one Bonus Action (only if a feature grants one), one Reaction per round (refreshes at the start of your turn), one free object interaction.",
+  "turn_rules": {
+    "end_of_turn_decrement": [],
+    "start_of_turn_reminders": {
+      "concentrating": "Still concentrating — remember what spell is being maintained.",
+      "frightened": "Disadvantage on ability checks and attacks while the source is in sight; can't willingly move closer to it.",
+      "poisoned": "Disadvantage on attack rolls and ability checks.",
+      "prone": "Standing up costs half Speed; attacks have disadvantage while prone.",
+      "grappled": "Speed 0. Can use an action to escape (Athletics/Acrobatics check or the grapple's DC).",
+      "restrained": "Speed 0; attacks have disadvantage; attacks against have advantage; disadvantage on Dex saves.",
+      "stunned": "Incapacitated: no actions or reactions.",
+      "paralyzed": "Incapacitated, can't move or speak; melee hits within 5 ft are critical hits.",
+      "incapacitated": "No actions or reactions (2024: no bonus actions either)."
+    },
+    "end_of_turn_reminders": {
+      "frightened": "Many effects allow a save at the end of the turn to end Frightened — check the source.",
+      "poisoned": "Check whether the poison allows a repeated save at the end of the turn.",
+      "paralyzed": "Most paralysis effects allow a save at the end of each turn."
+    }
+  },
+  "rests": {
+    "short": {
+      "label": "Short Rest (1 hour)",
+      "resets": ["short"],
+      "hp": "none",
+      "notes": "During a Short Rest the character may spend Hit Dice: for each die spent, roll it + CON modifier and heal that much (roll tool, then character_adjust heal and resource hit_dice delta -1). Warlock Pact Magic slots and many class features (reset: short) have been restored."
+    },
+    "long": {
+      "label": "Long Rest (8 hours)",
+      "resets": ["short", "long"],
+      "hp": "full",
+      "clear_temp_hp": true,
+      "decrement_conditions": ["exhaustion"],
+      "requires_hp_above_zero": true,
+      "reset_death_saves": true,
+      "notes": "Only one Long Rest per 24 hours. Hit Dice regain is set on the hit_dice resource (reset_amount \"half\" for 2014, \"all\" for 2024). 2014: exhaustion is only reduced if the character had food and drink — undo with condition_add if not."
+    }
+  },
+  "xp": {
+    "mode": "thresholds",
+    "thresholds": [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000]
+  },
+  "session_start": { "set_resources": {} },
+  "character_required": ["name", "level", "identity.class", "derived.ac", "derived.proficiency_bonus", "derived.speed", "saves", "skills"],
+  "critical_rules": [
+    "Natural 20 / natural 1 only matter on attack rolls (auto-hit + critical / auto-miss) and death saves. A natural 20 on an ability check or saving throw is NOT an automatic success.",
+    "Advantage and disadvantage never stack: any number of sources of each cancel out to a single normal roll.",
+    "Critical hits roll the attack's damage DICE twice; modifiers are added once.",
+    "Ability modifier = floor((score − 10) / 2). Proficiency bonus: +2 (L1–4), +3 (L5–8), +4 (L9–12), +5 (L13–16), +6 (L17–20). Proficiency is added at most once to a roll (Expertise doubles it).",
+    "Spell save DC = 8 + proficiency bonus + spellcasting modifier; spell attack = proficiency bonus + spellcasting modifier.",
+    "Concentration: only one concentration spell at a time; taking damage requires a CON save, DC = max(10, half the damage).",
+    "Track every limited resource (spell slots, Hit Dice, class features, consumables) through the tools; nothing refreshes without the matching rest.",
+    "At 0 HP a PC falls unconscious and makes death saves (DC 10, no modifiers): 3 successes = stable, 3 failures = dead; damage at 0 HP adds a failure (crit = 2); damage that leaves a remainder ≥ HP maximum kills outright.",
+    "Opportunity attacks are triggered only by leaving a hostile creature's reach using your own movement, action, or reaction — not by forced movement or teleportation. Ranged attacks have disadvantage while a visible, non-incapacitated enemy is within 5 feet.",
+    "Always round down unless a rule says otherwise. Resistance halves damage (after other modifiers), vulnerability doubles it."
+  ],
+  "topics": {
+    "core": "Core d20 rules: checks, saves, DCs, advantage, proficiency, skills, passive scores, edition differences",
+    "combat": "Turn structure, actions, attacks, cover, opportunity attacks, grappling, damage, critical hits, weapon mastery",
+    "conditions": "Every condition in both editions, including exhaustion",
+    "magic": "Spellcasting: slots, slot tables, concentration, components, rituals, multiclass casting",
+    "resting": "Short and long rests, Hit Dice, recovery, dying and death saves",
+    "character-creation": "Step-by-step character creation for 2014 and 2024, ability scores, HP, AC, SRD options",
+    "advancement": "XP table, leveling procedure, ASIs/feats, subclasses, multiclassing prerequisites",
+    "encounters": "Encounter building budgets, CR to XP, solo-play adjustments and optional solo rules",
+    "exploration": "Travel, vision and light, hiding, jumping, falling, suffocation, carrying, social interaction",
+    "pitfalls": "The most common mistakes GMs (and AIs) make with 5e — read before running combat"
+  },
+  "topic_aliases": {
+    "spells": "magic",
+    "spellcasting": "magic",
+    "rest": "resting",
+    "death": "resting",
+    "dying": "resting",
+    "death-saves": "resting",
+    "leveling": "advancement",
+    "level-up": "advancement",
+    "xp": "advancement",
+    "creation": "character-creation",
+    "chargen": "character-creation",
+    "solo": "encounters",
+    "monsters": "encounters",
+    "travel": "exploration",
+    "stealth": "exploration",
+    "hiding": "exploration",
+    "social": "exploration",
+    "mistakes": "pitfalls",
+    "exhaustion": "conditions",
+    "grapple": "combat",
+    "actions": "combat"
+  },
+  "attribution": "Rules summaries paraphrase material from the System Reference Document 5.1 and 5.2 by Wizards of the Coast LLC, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/legalcode). Not affiliated with or endorsed by Wizards of the Coast. Dungeons & Dragons is a trademark of Wizards of the Coast."
+}

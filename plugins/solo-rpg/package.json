@@ -1,0 +1,15 @@
+{
+  "name": "solo-rpg-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claude Code plugin for running solo tabletop RPGs. Zero runtime dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "mcp": "node mcp/server.mjs"
+  },
+  "license": "MIT"
+}

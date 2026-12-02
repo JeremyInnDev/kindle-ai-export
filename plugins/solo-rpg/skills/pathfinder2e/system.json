@@ -1,0 +1,125 @@
+{
+  "id": "pathfinder2e",
+  "name": "Pathfinder Second Edition",
+  "short_name": "Pathfinder 2e",
+  "engine": "d20_pf2e",
+  "engine_options": {},
+  "default_variant": "remaster",
+  "variants": {
+    "remaster": {
+      "label": "Remaster (Player Core, GM Core, Monster Core)",
+      "overrides": { "stats": { "type": "modifiers", "keys": ["str", "dex", "con", "int", "wis", "cha"] } },
+      "critical_rules": [
+        "Remaster terminology: attribute modifiers (no ability scores; each boost +1, max +4 at level 1), off-guard (not flat-footed), Reactive Strike (not Attack of Opportunity), spell ranks (not spell levels), no alignment or alignment damage (holy/unholy traits instead), no spell schools, Sustain lasts until the end of your next turn."
+      ]
+    },
+    "legacy": {
+      "label": "Legacy (Core Rulebook 2019 and pre-Remaster books)",
+      "overrides": { "stats": { "type": "scores", "keys": ["str", "dex", "con", "int", "wis", "cha"] } },
+      "critical_rules": [
+        "Legacy terminology: ability scores start at 10, each boost +2 (+1 if the score is already 18+), flat-footed, Attack of Opportunity, spell levels, alignment and alignment damage, spell schools, Sustain a Spell lasts until the end of your next turn."
+      ]
+    }
+  },
+  "stats": { "type": "modifiers", "keys": ["str", "dex", "con", "int", "wis", "cha"] },
+  "hp_rules": { "zero_hp": "dying" },
+  "initiative_from": ["derived.initiative", "derived.perception"],
+  "initiative_ties": "enemies_first",
+  "turn_economy": "3 actions and 1 reaction (reaction refreshes at the start of your turn), plus free actions. Multiple attack penalty on the 2nd/3rd+ attack-trait action this turn: −5/−10 (agile −4/−8).",
+  "turn_rules": {
+    "end_of_turn_decrement": ["frightened"],
+    "start_of_turn_reminders": {
+      "slowed": "Lose actions equal to the slowed value this turn.",
+      "stunned": "Lose actions equal to the stunned value (reduce it by the actions lost); stunned with a duration loses all actions.",
+      "quickened": "Gains 1 extra action this turn, usable only as the quickening effect allows.",
+      "confused": "Must Strike or use offensive cantrips against random targets; no reactions; DC 11 flat check to end when damaged.",
+      "fleeing": "Must spend actions moving away from the source; can't Delay or Ready.",
+      "grabbed": "Off-guard and immobilized; manipulate actions need a DC 5 flat check.",
+      "restrained": "Off-guard and immobilized; only Escape or Force Open among attack/manipulate actions.",
+      "sickened": "Status penalty to all checks and DCs; can spend an action retching (Fort save) to reduce it.",
+      "prone": "Off-guard, −2 attack; Stand costs an action.",
+      "persistent damage": "Persistent damage is taken at the END of the turn."
+    },
+    "end_of_turn_reminders": {
+      "persistent damage": "Take the persistent damage now, then a DC 15 flat check (check kind=flat dc=15) to end it (DC 10 with appropriate help).",
+      "persistent fire": "Take the fire damage now, then a DC 15 flat check to end it.",
+      "persistent bleed": "Take the bleed damage now, then a DC 15 flat check to end it.",
+      "persistent acid": "Take the acid damage now, then a DC 15 flat check to end it.",
+      "persistent poison": "Take the poison damage now, then a DC 15 flat check to end it.",
+      "persistent electricity": "Take the electricity damage now, then a DC 15 flat check to end it.",
+      "persistent cold": "Take the cold damage now, then a DC 15 flat check to end it.",
+      "persistent mental": "Take the mental damage now, then a DC 15 flat check to end it."
+    }
+  },
+  "rests": {
+    "refocus": {
+      "label": "Refocus (10 minutes)",
+      "resets": [],
+      "hp": "none",
+      "notes": "Regains 1 Focus Point (resource focus_points with partial_reset {\"refocus\": 1}). Ten minutes is also enough for Treat Wounds, Repair, and similar activities."
+    },
+    "night": {
+      "label": "Full night's rest (8 hours) + daily preparations",
+      "resets": ["daily"],
+      "hp": "con_x_level",
+      "decrement_conditions": ["drained", "doomed"],
+      "remove_conditions": ["fatigued"],
+      "notes": "Resting 8 hours restores HP equal to Con modifier (min 1) × level; daily preparations (1 hour) refresh spell slots, focus points, and daily abilities and let the character re-prepare spells. Wounded is removed only by Treat Wounds or being at full HP and resting 10 minutes."
+    }
+  },
+  "xp": { "mode": "per_level", "per_level": 1000 },
+  "session_start": { "set_resources": { "hero_points": 1 } },
+  "character_required": ["name", "level", "identity.class", "identity.ancestry", "derived.ac", "derived.perception", "derived.class_dc", "derived.speed", "saves", "skills"],
+  "critical_rules": [
+    "Four degrees of success: total ≥ DC+10 critical success; ≥ DC success; ≤ DC−10 critical failure; otherwise failure. A natural 20 improves the degree by one step and a natural 1 worsens it by one step — never an automatic success/failure. Use the check tool.",
+    "Proficiency bonus: untrained +0 (level NOT added), trained level+2, expert level+4, master level+6, legendary level+8.",
+    "Bonuses and penalties are typed (circumstance, item, status): only the highest bonus and the worst penalty of each type apply. Untyped penalties stack.",
+    "Each turn: 3 actions and 1 reaction. The multiple attack penalty applies to EVERY action with the attack trait (Strike, Grapple, Trip, Shove, Disarm, Escape, spell attacks): 2nd −5, 3rd+ −10 (agile −4/−8). It resets at the start of your turn.",
+    "There are no universal attacks of opportunity: only creatures with Reactive Strike (or a similar reaction) punish movement/manipulate actions. Step moves 5 ft without triggering move reactions.",
+    "Critical hits double ALL damage (dice and static modifiers). Basic saves: critical success none, success half, failure full, critical failure double.",
+    "Off-guard = −2 circumstance penalty to AC. Flanking makes the target off-guard to the flankers' melee attacks. Hidden/undetected attackers make the target off-guard.",
+    "At 0 HP a PC gains dying 1 (dying 2 from a critical hit or critical failure) + their wounded value and falls unconscious. Recovery check each turn: flat check DC 10 + dying. Dying 4 (minus doomed) = death. Losing dying adds wounded 1. Most monsters simply die at 0 HP.",
+    "Creature level relative to the party drives everything. For ONE PC the encounter budget is: trivial 10, low 15, moderate 20, severe 30, extreme 40 XP — a single creature of the PC's level (40 XP) is an EXTREME encounter.",
+    "Treat Wounds (Medicine, 10 min) heals 2d8 on a DC 15 success (4d8 on a crit, 1d8 damage on a crit fail), and the target is then immune to Treat Wounds for 1 hour.",
+    "Hero Points: each session starts with 1 (max 3). Spend 1 to reroll a check and use the second result (fortune effect), or spend all (min 1) when dying to stabilize at 0 HP without increasing wounded."
+  ],
+  "topics": {
+    "core": "Checks, degrees of success, proficiency, modifiers and bonus types, DCs by level, hero points, fortune/misfortune, secret checks",
+    "actions-and-combat": "Three-action economy, encounter flow, basic actions, MAP, reactions, cover, concealment, damage, persistent damage, dying and wounded",
+    "conditions": "Every condition with its effects",
+    "magic": "Traditions, prepared vs spontaneous, ranks, heightening, focus spells, spell DCs, slot progression, incapacitation, sustaining",
+    "exploration-and-resting": "Exploration activities, travel, light and senses, Treat Wounds, resting and daily preparations, downtime",
+    "character-creation": "Step-by-step creation (Remaster and legacy), attribute boosts, HP, derived statistics, ancestries and classes",
+    "advancement": "XP awards, leveling schedule (feats, skill increases, boosts), proficiency increases",
+    "encounters": "Encounter budgets, creature XP by level, solo scaling, elite/weak adjustments, improvising foes, solo variant rules",
+    "pitfalls": "Common mistakes GMs (and AIs) make with Pathfinder 2e"
+  },
+  "topic_aliases": {
+    "combat": "actions-and-combat",
+    "actions": "actions-and-combat",
+    "map": "actions-and-combat",
+    "dying": "actions-and-combat",
+    "death": "actions-and-combat",
+    "wounded": "actions-and-combat",
+    "spells": "magic",
+    "spellcasting": "magic",
+    "focus": "magic",
+    "exploration": "exploration-and-resting",
+    "resting": "exploration-and-resting",
+    "rest": "exploration-and-resting",
+    "treat-wounds": "exploration-and-resting",
+    "downtime": "exploration-and-resting",
+    "creation": "character-creation",
+    "chargen": "character-creation",
+    "leveling": "advancement",
+    "level-up": "advancement",
+    "xp": "advancement",
+    "solo": "encounters",
+    "monsters": "encounters",
+    "mistakes": "pitfalls",
+    "dc": "core",
+    "dcs": "core",
+    "hero-points": "core"
+  },
+  "attribution": "Rules summaries are original paraphrases of Pathfinder Second Edition game mechanics for personal play. Not affiliated with or endorsed by Paizo Inc. Pathfinder is a trademark of Paizo Inc. Full rules are available free at Archives of Nethys (2e.aonprd.com) and in Paizo's rulebooks."
+}
